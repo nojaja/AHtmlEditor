@@ -102,3 +102,6 @@ dist
 
 # TernJS port file
 .tern-port
+
+# source maps from the webpack build (not published)
+docs/map/
