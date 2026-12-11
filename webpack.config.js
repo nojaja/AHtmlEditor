@@ -5,15 +5,17 @@ const webpack = require('webpack')
 const MonacoWebpackPlugin = require('monaco-editor-webpack-plugin')
 const HtmlWebpackPlugin = require('html-webpack-plugin')
 const CopyFilePlugin = require('copy-webpack-plugin')
-const WriteFilePlugin = require('write-file-webpack-plugin')
 
 module.exports = {
   mode: process.env.NODE_ENV === 'production' ? 'development' : 'production',
   devtool: 'source-map',
   devServer: {
-    disableHostCheck: true,
-    contentBase: dist,
-    public: process.env.URL || ''
+    allowedHosts: 'all',
+    static: dist,
+    // webpack-dev-server 5+ removed WriteFilePlugin support; write the build to docs/ like before
+    devMiddleware: {
+      writeToDisk: true
+    }
   },
   context: src,
   entry: {
@@ -23,8 +25,11 @@ module.exports = {
     filename: './js/bundle.js',
     sourceMapFilename: './map/[id].[chunkhash].js.map',
     chunkFilename: './chunk/[id].[chunkhash].js',
+    assetModuleFilename: '[contenthash][ext]',
     path: dist,
-    publicPath:""
+    publicPath: "",
+    // docs/ only holds build output; remove chunks left over from earlier builds
+    clean: true
   },
   module: {
     rules: [{
@@ -32,7 +37,7 @@ module.exports = {
       use: ['style-loader', 'css-loader']
     }, {
       test: /\.ttf$/,
-      use: ['file-loader']
+      type: 'asset/resource'
     }]
   },
   plugins: [
@@ -40,30 +45,36 @@ module.exports = {
     // https://github.com/Microsoft/monaco-editor-webpack-plugin#options
     // Include a subset of languages support
     // Some language extensions like typescript are so huge that may impact build performance
-    // e.g. Build full languages support with webpack 4.0 takes over 80 seconds
     // Languages are loaded on demand at runtime
     languages: ['javascript', 'css', 'html', 'typescript']
     }),
     new HtmlWebpackPlugin({
-      template: "./html/index.html"
+      template: "./html/index.html",
+      // keep the bundle at the end of <body> after the CDN scripts, as in html-webpack-plugin 4
+      inject: 'body',
+      scriptLoading: 'blocking'
     }),
-    new CopyFilePlugin(
-        [
-            {
-            from: 'css/*.css',
-            to: dist
-            },
-            {
-            from: 'html/blank.html',
-            to: dist
-            },
-            {
-            from: 'sample/*.html',
-            to: dist
-            }
-        ],
-        { copyUnmodified: true }
-    ),
-    new WriteFilePlugin()
+    new CopyFilePlugin({
+      patterns: [
+        {
+          from: 'css/*.css',
+          to: dist,
+          // copy as is: webpack 5 would otherwise minify these files
+          info: { minimized: true }
+        },
+        {
+          from: 'html/blank.html',
+          to: dist,
+          // copy as is: webpack 5 would otherwise minify these files
+          info: { minimized: true }
+        },
+        {
+          from: 'sample/*.html',
+          to: dist,
+          // copy as is: webpack 5 would otherwise minify these files
+          info: { minimized: true }
+        }
+      ]
+    })
   ]
 }

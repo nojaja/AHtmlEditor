@@ -1,17 +1,6 @@
+// Babel is only used by Jest (webpack bundles src/ without babel-loader).
 module.exports = {
     presets: [
-        [
-            '@babel/preset-env',
-            {
-                'modules': 'false',
-                'useBuiltIns': 'usage',
-                'targets': '> 0.25%, not dead',
-            }
-        ]
-    ],
-    env: {
-        test: {
-            presets: [['@babel/preset-env', {targets: {node: 'current'}}]],
-        },
-    },
+        ['@babel/preset-env', { targets: { node: 'current' } }]
+    ]
 };
