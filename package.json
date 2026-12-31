@@ -1,6 +1,6 @@
 {
   "name": "ahtmleditor",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "AHtml→ReactComponent Editor",
   "main": "index.js",
   "scripts": {
@@ -42,7 +42,7 @@
   },
   "overrides": {
     "css-what": "^8.1.0",
-    "glob": "^14.0.6",
+    "glob": "^15.0.20",
     "test-exclude": {
       "minimatch": "^11.0.31"
     },
